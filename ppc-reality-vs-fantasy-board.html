@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPC for Virtual REI — Reality vs Fantasy Board</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .back-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 0.875rem;
+      display: inline-block;
+      margin-bottom: 2rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+      color: #f1f5f9;
+    }
+    .subtitle {
+      color: #94a3b8;
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 1.0625rem;
+    }
+    .legend {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: #cbd5e1;
+    }
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+    }
+    .swatch.fantasy { background: #f59e0b; }
+    .swatch.reality { background: #10b981; }
+
+    .stage {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .stage-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .stage-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .stage-title {
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .stage-sub {
+      color: #94a3b8;
+      font-size: 0.9375rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 720px) {
+      .comparison { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      padding: 1.25rem;
+      border-radius: 12px;
+      border: 1px solid;
+    }
+    .card.fantasy {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+    .card.reality {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .card-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .card.fantasy .card-label { color: #fbbf24; }
+    .card.reality .card-label { color: #34d399; }
+    .card-headline {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 0.5rem;
+    }
+    .card-body {
+      color: #cbd5e1;
+      font-size: 0.9375rem;
+    }
+    .card-stat {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 0.8125rem;
+      color: #94a3b8;
+    }
+
+    .takeaway {
+      background: rgba(96, 165, 250, 0.08);
+      border-left: 3px solid #60a5fa;
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      margin-top: 1.25rem;
+      font-size: 0.9375rem;
+      color: #cbd5e1;
+    }
+    .takeaway strong { color: #93c5fd; }
+
+    .cta {
+      text-align: center;
+      margin-top: 3rem;
+      padding: 2rem;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px;
+    }
+    .cta h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+      color: #f1f5f9;
+    }
+    .cta p {
+      color: #94a3b8;
+      margin-bottom: 1.25rem;
+    }
+    .cta a {
+      display: inline-block;
+      background: #60a5fa;
+      color: #0f172a;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .cta a:hover { background: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="index.html">← Back to home</a>
+
+    <header>
+      <h1>Reality vs Fantasy Board</h1>
+      <p class="subtitle">
+        What new advertisers expect to happen at each stage of a virtual REI PPC funnel — and what actually happens once the campaign goes live.
+      </p>
+    </header>
+
+    <div class="legend">
+      <div class="legend-item"><div class="swatch fantasy"></div>Fantasy — the pitch deck version</div>
+      <div class="legend-item"><div class="swatch reality"></div>Reality — what real campaigns look like</div>
+    </div>
+
+    <section class="stage">
+      <div class="stage-header">
+        <span class="stage-num">Stage 1</span>
+        <span class="stage-title">Cost per lead</span>
+      </div>
+      <p class="stage-sub">What you pay Google for each form-fill or call.</p>
+      <div class="comparison">
+        <div class="card fantasy">
+          <div class="card-label">Fantasy</div>
+          <div class="card-headline">"We can get motivated seller leads for $25–$50."</div>
+          <p class="card-body">
+            Quoted in courses and on podcasts, usually from a single best-month screenshot in a tier-2 market with low competition.
+          </p>
+          <div class="card-stat">Implied scale: 200 leads/mo for $5k spend.</div>
+        </div>
+        <div class="card reality">
+          <div class="card-label">Reality</div>
+          <div class="card-headline">$80–$300 per lead in most markets.</div>
+          <p class="card-body">
+            CPL varies by metro, season, competition, and how well you've trained your Quality Score. New accounts run hot for the first 30–60 days.
+          </p>
+          <div class="card-stat">Typical scale: 20–60 leads/mo for $5k spend.</div>
+        </div>
+      </div>
+      <div class="takeaway">
+        <strong>Takeaway:</strong> If your underwriting assumes $40 CPL, your unit economics will look fine on paper and fall apart in month one. Model with a realistic range and stress-test the bottom.
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="stage-header">
+        <span class="stage-num">Stage 2</span>
+        <span class="stage-title">Lead quality</span>
+      </div>
+      <p class="stage-sub">How many leads are actually motivated, contactable, and in your buy box.</p>
+      <div class="comparison">
+        <div class="card fantasy">
+          <div class="card-label">Fantasy</div>
+          <div class="card-headline">"Every lead is a motivated seller."</div>
+          <p class="card-body">
+            Ad copy promises "fast cash offer," so the assumption is that anyone who fills it out is ready to deal at a wholesale price.
+          </p>
+          <div class="card-stat">Implied workable rate: ~80%.</div>
+        </div>
+        <div class="card reality">
+          <div class="card-label">Reality</div>
+          <div class="card-headline">30–50% are workable. The rest are tire-kickers, retail sellers, agents, or competitors.</div>
+          <p class="card-body">
+            People click "free offer" ads for a lot of reasons. Many want full retail. Some are doing comp research. A few are competitors checking what you're saying.
+          </p>
+          <div class="card-stat">Workable lead cost is effectively 2–3× the raw CPL.</div>
+        </div>
+      </div>
+      <div class="takeaway">
+        <strong>Takeaway:</strong> Track <em>cost per workable lead</em>, not raw CPL. That single change reshapes your whole pro-forma.
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="stage-header">
+        <span class="stage-num">Stage 3</span>
+        <span class="stage-title">Speed to lead</span>
+      </div>
+      <p class="stage-sub">How fast you call a lead after they submit.</p>
+      <div class="comparison">
+        <div class="card fantasy">
+          <div class="card-label">Fantasy</div>
+          <div class="card-headline">"I'll batch-call leads at the end of the day."</div>
+          <p class="card-body">
+            Treating PPC leads like cold-list call sessions. Coffee at 9, callbacks at 4.
+          </p>
+          <div class="card-stat">Contact rate: ~15–25%.</div>
+        </div>
+        <div class="card reality">
+          <div class="card-label">Reality</div>
+          <div class="card-headline">Call within 60 seconds or contact rate drops by half.</div>
+          <p class="card-body">
+            PPC leads compare offers. Whoever calls first sets the frame. Past 5 minutes, your contact rate falls off a cliff; past 24 hours, you're cold.
+          </p>
+          <div class="card-stat">Contact rate with &lt;1 min response: ~70%.</div>
+        </div>
+      </div>
+      <div class="takeaway">
+        <strong>Takeaway:</strong> If you don't have someone on dispatch during ad hours, the most expensive part of your funnel is the part that's most easily wasted.
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="stage-header">
+        <span class="stage-num">Stage 4</span>
+        <span class="stage-title">Lead to appointment</span>
+      </div>
+      <p class="stage-sub">Percentage of workable leads that become a real conversation about the property.</p>
+      <div class="comparison">
+        <div class="card fantasy">
+          <div class="card-label">Fantasy</div>
+          <div class="card-headline">"Most leads will book an appointment."</div>
+          <p class="card-body">
+            The assumption that lead = appointment = pipeline. Easy math, satisfying spreadsheet.
+          </p>
+          <div class="card-stat">Assumed rate: 50–70%.</div>
+        </div>
+        <div class="card reality">
+          <div class="card-label">Reality</div>
+          <div class="card-headline">25–40% of <em>workable</em> leads make it to a real appointment.</div>
+          <p class="card-body">
+            Even motivated sellers ghost. They get a number from a neighbor, change their mind, or talk to a cousin who's an agent.
+          </p>
+          <div class="card-stat">Of all raw leads: ~10–20% reach appointment.</div>
+        </div>
+      </div>
+      <div class="takeaway">
+        <strong>Takeaway:</strong> The drop from workable lead to appointment is where most pro-formas are quietly wrong. The calculator on this site lets you stress-test this rate.
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="stage-header">
+        <span class="stage-num">Stage 5</span>
+        <span class="stage-title">Appointment to contract</span>
+      </div>
+      <p class="stage-sub">Percentage of in-person or phone appointments that turn into a signed contract.</p>
+      <div class="comparison">
+        <div class="card fantasy">
+          <div class="card-label">Fantasy</div>
+          <div class="card-headline">"If they let me make an offer, they'll sign."</div>
+          <p class="card-body">
+            Confusing willingness to hear an offer with willingness to accept one. Sellers often want a benchmark to compare against an agent.
+          </p>
+          <div class="card-stat">Assumed rate: 50%+.</div>
+        </div>
+        <div class="card reality">
+          <div class="card-label">Reality</div>
+          <div class="card-headline">15–30% of appointments sign. Good closers hit 35%.</div>
+          <p class="card-body">
+            Acquisitions is a sales role. The script, the rapport, the close, the followup, the second offer — it all matters. A weak rep here is wildly expensive.
+          </p>
+          <div class="card-stat">A 20% lift in close rate moves more profit than a 20% CPL reduction.</div>
+        </div>
+      </div>
+      <div class="takeaway">
+        <strong>Takeaway:</strong> The acquisition rep is the most leveraged role in the whole funnel. Hire and train accordingly.
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="stage-header">
+        <span class="stage-num">Stage 6</span>
+        <span class="stage-title">Contract to close</span>
+      </div>
+      <p class="stage-sub">Percentage of signed contracts that actually fund.</p>
+      <div class="comparison">
+        <div class="card fantasy">
+          <div class="card-label">Fantasy</div>
+          <div class="card-headline">"Signed contract = deal done."</div>
+          <p class="card-body">
+            The sales team treats the signature as the finish line. Operations and dispo are someone else's problem.
+          </p>
+          <div class="card-stat">Assumed close rate: 90%+.</div>
+        </div>
+        <div class="card reality">
+          <div class="card-label">Reality</div>
+          <div class="card-headline">60–80% of contracts fund.</div>
+          <p class="card-body">
+            Sellers back out. Title comes back ugly. Heirs surface. Inspections kill the spread. Buyer falls through and you can't reassign in time.
+          </p>
+          <div class="card-stat">Cancellations cluster around days 5–10 of the inspection period.</div>
+        </div>
+      </div>
+      <div class="takeaway">
+        <strong>Takeaway:</strong> Always project profit on a close-weighted basis, not a contract-weighted basis. The calculator does this by default.
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="stage-header">
+        <span class="stage-num">Stage 7</span>
+        <span class="stage-title">Time to first deal</span>
+      </div>
+      <p class="stage-sub">How long it takes to break even on your first PPC campaign.</p>
+      <div class="comparison">
+        <div class="card fantasy">
+          <div class="card-label">Fantasy</div>
+          <div class="card-headline">"First deal in 30 days, profitable by day 60."</div>
+          <p class="card-body">
+            Marketing-funnel math without any of the friction. Looks great in a launch announcement.
+          </p>
+          <div class="card-stat">Assumed payback: ~45 days.</div>
+        </div>
+        <div class="card reality">
+          <div class="card-label">Reality</div>
+          <div class="card-headline">90–120 days to first close. 6 months to repeatable.</div>
+          <p class="card-body">
+            Google's algorithm needs learning data. Your reps need reps. Your script needs iteration. The pipeline needs to fill before it can convert.
+          </p>
+          <div class="card-stat">Plan for 3–6 months of runway before judging the channel.</div>
+        </div>
+      </div>
+      <div class="takeaway">
+        <strong>Takeaway:</strong> The operators who quit PPC at day 45 are the ones who funded the auction for the operators who didn't.
+      </div>
+    </section>
+
+    <div class="cta">
+      <h2>Model your own numbers</h2>
+      <p>The calculator uses realistic defaults from the board above. Adjust any input to fit your market.</p>
+      <a href="ppc-financial-projection-calculator.html">Open the calculator →</a>
+    </div>
+  </div>
+</body>
+</html>

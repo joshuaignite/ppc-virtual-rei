@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPC for Virtual REI — Financial Projection Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .back-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 0.875rem;
+      display: inline-block;
+      margin-bottom: 1.5rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+    header { margin-bottom: 2rem; }
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      color: #94a3b8;
+      max-width: 720px;
+      font-size: 1rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .panel h2 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 1.25rem;
+    }
+    .field {
+      margin-bottom: 1rem;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 0.375rem;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .prefix, .suffix {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      font-size: 0.875rem;
+      pointer-events: none;
+    }
+    .prefix { left: 0.75rem; }
+    .suffix { right: 0.75rem; }
+    input[type="number"] {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      color: #f1f5f9;
+      font-size: 0.9375rem;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    input.has-prefix { padding-left: 1.5rem; }
+    input.has-suffix { padding-right: 1.75rem; }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #60a5fa;
+    }
+    .field-hint {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+
+    .group {
+      padding-top: 1rem;
+      margin-top: 1rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .group-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 0.75rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+    .btn {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: #60a5fa;
+      color: #0f172a;
+    }
+    .btn-primary:hover { background: #93c5fd; }
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.15);
+      color: #e2e8f0;
+    }
+    .btn-secondary:hover { background: rgba(148, 163, 184, 0.25); }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.375rem;
+    }
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.01em;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+    .kpi.profit .kpi-value { color: #34d399; }
+    .kpi.profit.negative .kpi-value { color: #f87171; }
+    .kpi.roas .kpi-value.hit { color: #34d399; }
+    .kpi.roas .kpi-value.miss { color: #fbbf24; }
+
+    .funnel-panel {
+      padding: 1.5rem;
+    }
+    .funnel-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 1rem;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+    }
+
+    .funnel-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem 1rem;
+      margin-top: 1.25rem;
+      font-size: 0.875rem;
+    }
+    .funnel-rows .label { color: #94a3b8; }
+    .funnel-rows .value { color: #f1f5f9; font-weight: 600; text-align: right; }
+    .funnel-rows .step {
+      font-size: 0.75rem;
+      color: #64748b;
+      grid-column: 1 / -1;
+      margin-top: 0.25rem;
+    }
+
+    .alert {
+      padding: 0.875rem 1rem;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+    .alert.warn {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: #fde68a;
+    }
+    .alert.info {
+      background: rgba(96, 165, 250, 0.08);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      color: #bfdbfe;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(150%);
+      background: #10b981;
+      color: #0f172a;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: transform 0.25s ease;
+      z-index: 100;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="index.html">← Back to home</a>
+
+    <header>
+      <h1>Financial Projection Calculator</h1>
+      <p class="subtitle">
+        Model leads, appointments, contracts, closes, revenue, and ROAS from your ad spend and conversion rates. Adjust the inputs and use Copy Share Link to send any scenario.
+      </p>
+    </header>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2>Inputs</h2>
+
+        <div class="group" style="margin-top: 0; padding-top: 0; border: none;">
+          <div class="group-label">Spend &amp; cost</div>
+
+          <div class="field">
+            <label for="spend">Monthly ad spend</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="spend" class="has-prefix" min="0" step="500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cpl">Cost per raw lead</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="cpl" class="has-prefix" min="1" step="5" />
+              </div>
+            </div>
+            <div class="field-hint">Typical PPC range: $80–$300 depending on market.</div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-label">Funnel conversion</div>
+
+          <div class="field">
+            <label for="wlr">Workable lead rate</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <input type="number" id="wlr" class="has-suffix" min="0" max="100" step="1" />
+                <span class="suffix">%</span>
+              </div>
+            </div>
+            <div class="field-hint">Share of raw leads that are real, motivated, and contactable.</div>
+          </div>
+
+          <div class="field">
+            <label for="l2a">Workable lead → appointment</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <input type="number" id="l2a" class="has-suffix" min="0" max="100" step="1" />
+                <span class="suffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="a2c">Appointment → contract</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <input type="number" id="a2c" class="has-suffix" min="0" max="100" step="1" />
+                <span class="suffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="c2c">Contract → close</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <input type="number" id="c2c" class="has-suffix" min="0" max="100" step="1" />
+                <span class="suffix">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-label">Team &amp; targets</div>
+
+          <div class="field">
+            <label for="reps">Acquisition reps</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <input type="number" id="reps" min="1" step="1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cap">Appointments per rep / month</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <input type="number" id="cap" min="1" step="1" />
+              </div>
+            </div>
+            <div class="field-hint">Capacity ceiling — appointments above this are dropped.</div>
+          </div>
+
+          <div class="field">
+            <label for="profit">Avg profit per closed deal</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="profit" class="has-prefix" min="0" step="1000" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="roas">Target ROAS</label>
+            <div class="field-row">
+              <div class="input-wrap">
+                <input type="number" id="roas" class="has-suffix" min="0" step="0.1" />
+                <span class="suffix">×</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="copyBtn">🔗 Copy Share Link</button>
+          <button class="btn btn-secondary" id="resetBtn">Reset</button>
+        </div>
+      </aside>
+
+      <section class="results">
+        <div id="alerts"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Closed deals / mo</div>
+            <div class="kpi-value" id="kpiCloses">—</div>
+            <div class="kpi-sub" id="kpiClosesSub">&nbsp;</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Revenue / mo</div>
+            <div class="kpi-value" id="kpiRevenue">—</div>
+            <div class="kpi-sub" id="kpiRevenueSub">&nbsp;</div>
+          </div>
+          <div class="kpi profit" id="kpiProfitCard">
+            <div class="kpi-label">Net profit / mo</div>
+            <div class="kpi-value" id="kpiProfit">—</div>
+            <div class="kpi-sub" id="kpiProfitSub">&nbsp;</div>
+          </div>
+          <div class="kpi roas">
+            <div class="kpi-label">Actual ROAS</div>
+            <div class="kpi-value" id="kpiROAS">—</div>
+            <div class="kpi-sub" id="kpiROASSub">&nbsp;</div>
+          </div>
+        </div>
+
+        <div class="panel funnel-panel">
+          <div class="funnel-title">Funnel breakdown</div>
+          <div class="chart-wrap"><canvas id="funnelChart"></canvas></div>
+          <div class="funnel-rows" id="funnelRows"></div>
+        </div>
+
+        <div class="panel">
+          <div class="funnel-title">Cost per stage</div>
+          <div class="funnel-rows" id="costRows"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Share link copied to clipboard</div>
+
+  <script>
+    const DEFAULTS = {
+      spend: 5000,
+      cpl: 120,
+      wlr: 40,
+      l2a: 35,
+      a2c: 25,
+      c2c: 70,
+      reps: 1,
+      cap: 30,
+      profit: 25000,
+      roas: 4.0,
+    };
+
+    const FIELD_IDS = Object.keys(DEFAULTS);
+
+    function parseStateFromURL() {
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      const state = { ...DEFAULTS };
+      for (const id of FIELD_IDS) {
+        if (params.has(id)) {
+          const n = parseFloat(params.get(id));
+          if (!Number.isNaN(n)) state[id] = n;
+        }
+      }
+      return state;
+    }
+
+    function applyStateToInputs(state) {
+      for (const id of FIELD_IDS) {
+        document.getElementById(id).value = state[id];
+      }
+    }
+
+    function readStateFromInputs() {
+      const state = {};
+      for (const id of FIELD_IDS) {
+        const v = parseFloat(document.getElementById(id).value);
+        state[id] = Number.isNaN(v) ? DEFAULTS[id] : v;
+      }
+      return state;
+    }
+
+    function fmtCurrency(n) {
+      if (!isFinite(n)) return '$0';
+      const sign = n < 0 ? '-' : '';
+      const abs = Math.abs(Math.round(n));
+      return sign + '$' + abs.toLocaleString('en-US');
+    }
+    function fmtNum(n, digits = 1) {
+      if (!isFinite(n)) return '0';
+      return Number(n.toFixed(digits)).toLocaleString('en-US');
+    }
+    function fmtROAS(n) {
+      if (!isFinite(n)) return '0×';
+      return n.toFixed(2) + '×';
+    }
+
+    function compute(s) {
+      const rawLeads = s.cpl > 0 ? s.spend / s.cpl : 0;
+      const workableLeads = rawLeads * (s.wlr / 100);
+      const apptCap = s.reps * s.cap;
+      const apptUncapped = workableLeads * (s.l2a / 100);
+      const appointments = Math.min(apptUncapped, apptCap);
+      const capHit = apptUncapped > apptCap;
+      const contracts = appointments * (s.a2c / 100);
+      const closes = contracts * (s.c2c / 100);
+      const revenue = closes * s.profit;
+      const profit = revenue - s.spend;
+      const actualROAS = s.spend > 0 ? revenue / s.spend : 0;
+      const costPerWorkable = workableLeads > 0 ? s.spend / workableLeads : 0;
+      const costPerAppt = appointments > 0 ? s.spend / appointments : 0;
+      const costPerContract = contracts > 0 ? s.spend / contracts : 0;
+      const costPerClose = closes > 0 ? s.spend / closes : 0;
+      return {
+        rawLeads, workableLeads, appointments, contracts, closes,
+        revenue, profit, actualROAS, capHit, apptUncapped, apptCap,
+        costPerWorkable, costPerAppt, costPerContract, costPerClose,
+      };
+    }
+
+    let chart;
+
+    function render() {
+      const s = readStateFromInputs();
+      const r = compute(s);
+
+      document.getElementById('kpiCloses').textContent = fmtNum(r.closes, 2);
+      document.getElementById('kpiClosesSub').textContent =
+        fmtNum(r.contracts, 2) + ' contracts → ' + fmtNum(r.closes, 2) + ' close';
+
+      document.getElementById('kpiRevenue').textContent = fmtCurrency(r.revenue);
+      document.getElementById('kpiRevenueSub').textContent =
+        'at ' + fmtCurrency(s.profit) + '/deal';
+
+      const profitEl = document.getElementById('kpiProfit');
+      const profitCard = document.getElementById('kpiProfitCard');
+      profitEl.textContent = fmtCurrency(r.profit);
+      profitCard.classList.toggle('negative', r.profit < 0);
+      document.getElementById('kpiProfitSub').textContent =
+        'revenue − ' + fmtCurrency(s.spend) + ' spend';
+
+      const roasEl = document.getElementById('kpiROAS');
+      roasEl.textContent = fmtROAS(r.actualROAS);
+      roasEl.classList.toggle('hit', r.actualROAS >= s.roas);
+      roasEl.classList.toggle('miss', r.actualROAS < s.roas);
+      document.getElementById('kpiROASSub').textContent =
+        (r.actualROAS >= s.roas ? 'hits ' : 'misses ') + s.roas.toFixed(1) + '× target';
+
+      const alerts = [];
+      if (r.capHit) {
+        alerts.push({
+          kind: 'warn',
+          msg: 'Rep capacity is the bottleneck — ' +
+            fmtNum(r.apptUncapped - r.apptCap, 1) +
+            ' appointments per month are being dropped. Consider hiring or raising rep capacity.'
+        });
+      }
+      if (r.profit < 0) {
+        alerts.push({
+          kind: 'warn',
+          msg: 'This scenario loses money each month. Increase conversion rates, lower CPL, or raise deal profit.'
+        });
+      }
+      if (s.cpl < 40 && alerts.length === 0) {
+        alerts.push({
+          kind: 'info',
+          msg: 'A CPL under $40 is rare in virtual REI markets. Double-check against actual account history.'
+        });
+      }
+      document.getElementById('alerts').innerHTML = alerts.map(a =>
+        '<div class="alert ' + a.kind + '">' + (a.kind === 'warn' ? '⚠️' : 'ℹ️') + ' <span>' + a.msg + '</span></div>'
+      ).join('');
+
+      const funnelRows = document.getElementById('funnelRows');
+      funnelRows.innerHTML = [
+        '<div class="label">Raw leads</div><div class="value">' + fmtNum(r.rawLeads, 1) + '</div>',
+        '<div class="step">× ' + s.wlr + '% workable</div>',
+        '<div class="label">Workable leads</div><div class="value">' + fmtNum(r.workableLeads, 1) + '</div>',
+        '<div class="step">× ' + s.l2a + '% to appointment' + (r.capCap ? '' : '') + '</div>',
+        '<div class="label">Appointments</div><div class="value">' + fmtNum(r.appointments, 1) + (r.capHit ? ' (capped)' : '') + '</div>',
+        '<div class="step">× ' + s.a2c + '% to contract</div>',
+        '<div class="label">Contracts</div><div class="value">' + fmtNum(r.contracts, 2) + '</div>',
+        '<div class="step">× ' + s.c2c + '% close rate</div>',
+        '<div class="label">Closed deals</div><div class="value">' + fmtNum(r.closes, 2) + '</div>',
+      ].join('');
+
+      const costRows = document.getElementById('costRows');
+      costRows.innerHTML = [
+        '<div class="label">Cost per raw lead</div><div class="value">' + fmtCurrency(s.cpl) + '</div>',
+        '<div class="label">Cost per workable lead</div><div class="value">' + fmtCurrency(r.costPerWorkable) + '</div>',
+        '<div class="label">Cost per appointment</div><div class="value">' + fmtCurrency(r.costPerAppt) + '</div>',
+        '<div class="label">Cost per contract</div><div class="value">' + fmtCurrency(r.costPerContract) + '</div>',
+        '<div class="label">Cost per closed deal</div><div class="value">' + fmtCurrency(r.costPerClose) + '</div>',
+      ].join('');
+
+      const labels = ['Raw leads', 'Workable', 'Appointments', 'Contracts', 'Closes'];
+      const data = [r.rawLeads, r.workableLeads, r.appointments, r.contracts, r.closes];
+      if (!chart) {
+        const ctx = document.getElementById('funnelChart').getContext('2d');
+        chart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Count per month',
+              data,
+              backgroundColor: ['#60a5fa', '#3b82f6', '#8b5cf6', '#a855f7', '#10b981'],
+              borderRadius: 6,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => fmtNum(c.parsed.y, 2)
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+              y: {
+                beginAtZero: true,
+                ticks: { color: '#94a3b8' },
+                grid: { color: 'rgba(148,163,184,0.1)' }
+              }
+            }
+          }
+        });
+      } else {
+        chart.data.datasets[0].data = data;
+        chart.update();
+      }
+    }
+
+    function writeStateToURL() {
+      const s = readStateFromInputs();
+      const params = new URLSearchParams();
+      for (const id of FIELD_IDS) {
+        if (s[id] !== DEFAULTS[id]) {
+          params.set(id, String(s[id]));
+        }
+      }
+      const hash = params.toString();
+      const newUrl = window.location.pathname + (hash ? '#' + hash : '');
+      history.replaceState(null, '', newUrl);
+    }
+
+    function buildShareURL() {
+      writeStateToURL();
+      return window.location.href;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    async function copyShareLink() {
+      const url = buildShareURL();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Share link copied to clipboard');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Share link copied');
+      }
+    }
+
+    function init() {
+      applyStateToInputs(parseStateFromURL());
+      for (const id of FIELD_IDS) {
+        document.getElementById(id).addEventListener('input', () => {
+          render();
+          writeStateToURL();
+        });
+      }
+      document.getElementById('copyBtn').addEventListener('click', copyShareLink);
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        applyStateToInputs(DEFAULTS);
+        history.replaceState(null, '', window.location.pathname);
+        render();
+      });
+      render();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
